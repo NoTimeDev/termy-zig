@@ -157,19 +157,19 @@ pub const Terminal = struct {
             var out_state: system.termios = undefined;
             var in_state: system.termios = undefined;
 
-            while(true){
-                switch(system.errno(system.tcgetattr(self.tty.out_writer.file.handle, &out_state))){
+            while (true) {
+                switch (system.errno(system.tcgetattr(self.tty.out_writer.file.handle, &out_state))) {
                     .SUCCESS => break,
                     .INTR => continue,
-                    else => return error.FailedToEnableRawMode
+                    else => return error.FailedToEnableRawMode,
                 }
             }
-            
-            while(true){
-                switch(system.errno(system.tcgetattr(self.tty.in_file.handle, &in_state))){
+
+            while (true) {
+                switch (system.errno(system.tcgetattr(self.tty.in_file.handle, &in_state))) {
                     .SUCCESS => break,
                     .INTR => continue,
-                    else => return error.FailedToEnableRawMode
+                    else => return error.FailedToEnableRawMode,
                 }
             }
             self.tty.output_state.original_state = out_state;
