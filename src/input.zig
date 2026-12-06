@@ -44,7 +44,7 @@ pub const Input = struct {
             };
         } else {
             const unix = @import("sys/unix.zig");
-            if (unix.resizes.len != 0 or self.paste_active == true or self.retend == true) return true;
+            if (self.start < self.len or unix.resizes.len != 0 or self.paste_active == true or self.retend == true) return true;
             return unix.pollfd(self.tty.in_file.handle, @intCast(timeout.toMilliseconds()));
         }
     }
