@@ -153,8 +153,25 @@ pub const Terminal = struct {
 
             if (win.winapi.SetConsoleMode(self.tty.in_file.handle, (in_state) & ~disable) == .FALSE) return error.FailedToEnableRawMode;
         } else {
-            var out_state = std.posix.tcgetattr(self.tty.out_writer.file.handle) catch return error.FailedToEnableRawMode;
-            var in_state = std.posix.tcgetattr(self.tty.in_file.handle) catch return error.FailedToEnableRawMode;
+            const system = std.posix.system;
+            var out_state: system.termios = undefined;
+            var in_state: system.termios = undefined;
+
+            while(true){
+                switch(system.errno(system.tcgetattr(self.tty.out_writer.file.handle, &out_state))){
+                    .SUCCESS => break,
+                    .INTR => continue,
+                    else => return error.FailedToEnableRawMode
+                }
+            }
+            
+            while(true){
+                switch(system.errno(system.tcgetattr(self.tty.in_file.handle, &in_state))){
+                    .SUCCESS => break,
+                    .INTR => continue,
+                    else => return error.FailedToEnableRawMode
+                }
+            }
             self.tty.output_state.original_state = out_state;
             self.tty.input_state.original_state = in_state;
 
